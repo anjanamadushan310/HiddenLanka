@@ -20,17 +20,26 @@ passlib[bcrypt]==1.7.4
 python-multipart==0.0.6
 firebase-admin==6.4.0
 
-# AI/ML & LangChain
-langchain==0.0.350
-langchain-google-vertexai==0.0.4
+# Advanced AI/ML & LangChain Ecosystem
+langchain==0.1.4
+langchain-google-vertexai==0.1.1
+langchain-community==0.0.13
 google-cloud-aiplatform==1.38.1
+google-generativeai==0.3.2
 openai==1.3.7
 anthropic==0.7.8
 tiktoken==0.5.2
 
-# Neo4j & Graph Database
-neo4j==5.15.0
+# Neo4j Aura & Advanced Graph Database
+neo4j==5.14.1
+neo4j-driver==5.14.0
 py2neo==2021.2.4
+
+# Google Firebase Ecosystem
+firebase-admin==6.2.0
+google-cloud-firestore==2.13.1
+firebase-functions==0.1.0
+google-auth==2.23.4
 
 # HTTP & External APIs
 httpx==0.25.2
