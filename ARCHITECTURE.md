@@ -1,14 +1,40 @@
-# HiddenLanka Solution Architecture
+# HiddenLanka Agentic AI Architecture
+
+## 🎯 Technology Stack Overview
+
+### Frontend Layer
+- **Mobile App**: React Native (Expo Go) - Primary interface for travelers
+- **Web Dashboard**: React.js/Next.js - Host & Admin panels
+- **State Management**: Redux Toolkit + RTK Query
+- **UI Framework**: NativeBase/Tamagui for mobile, Material-UI for web
+
+### Backend Layer
+- **Primary API**: Python FastAPI + Uvicorn (High-performance async)
+- **Secondary Services**: Spring Boot (Enterprise features) + Node.js (Real-time)
+- **API Gateway**: Kong or Google Cloud API Gateway
+- **Message Queue**: Redis + Celery for async tasks
+
+### Agentic AI System
+- **Orchestration**: Google Vertex AI + LangChain
+- **Knowledge Graph**: Neo4j (Ontology database)
+- **Vector Store**: Google Cloud Vector Search
+- **LLM Integration**: Google Gemini Pro + Vertex AI
+
+### Infrastructure
+- **Cloud Platform**: Google Cloud Platform (GCP)
+- **Authentication**: Firebase Auth
+- **Database**: PostgreSQL + Neo4j + Firebase Firestore
+- **Monitoring**: Google Cloud Operations Suite
 
 ## 📋 Executive Summary
 
-**HiddenLanka** is an AI-powered platform connecting travelers with authentic Sri Lankan activities through local hosts. The architecture supports:
+**HiddenLanka** is an AI-powered platform connecting travelers with authentic Sri Lankan activities through local hosts. The architecture features:
 
-- **AI-driven discovery** via intelligent chat and recommendations
-- **Dual-sided marketplace** for travelers and hosts
-- **Real-time booking system** with payments
-- **Mobile-first experience** with web companion
-- **Scalable microservices** architecture
+- **Agentic AI system** with orchestration agent + 2 specialized sub-agents
+- **Knowledge graph ontology** using Neo4j for Sri Lankan tourism domain
+- **Real-time mobile experience** via React Native Expo Go
+- **Scalable microservices** with Python FastAPI + Spring Boot
+- **Firebase integration** for auth, storage, and real-time features
 
 ---
 
