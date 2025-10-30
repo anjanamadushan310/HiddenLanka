@@ -1,13 +1,11 @@
 """
-AI Chat endpoints for the agentic AI system.
+AI Chat endpoints for the simplified agentic AI system.
 """
 from typing import Any, List
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.database.connection import get_postgres_session
 from app.schemas.ai_chat import ChatMessage, ChatRequest, ChatResponse, ConversationHistory
-from app.services.ai_chat_service import AIChatService
+from app.services.simplified_ai_chat_service import get_ai_chat_service
 from app.api.dependencies import get_current_user
 from app.models.user import User
 import structlog
@@ -20,38 +18,41 @@ router = APIRouter()
 @router.post("/chat", response_model=ChatResponse)
 async def chat_with_ai(
     chat_request: ChatRequest,
-    current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_postgres_session)
+    current_user: User = Depends(get_current_user)
 ) -> Any:
     """
-    Send a message to the agentic AI system.
+    Send a message to the simplified agentic AI system.
     
     The orchestration agent will:
-    1. Analyze the user's intent
-    2. Route to appropriate sub-agents (Journey Tracking or Recommendation)
-    3. Coordinate responses and return comprehensive answer
+    1. Analyze the user's intent (Tourism, Planning, or General)
+    2. Route to appropriate specialists (Ranil for Tourism, Priya for Planning)
+    3. Return contextual responses with recommendations
     
     Args:
         chat_request: User message and conversation context
         current_user: Authenticated user
-        db: Database session
         
     Returns:
-        AI response with recommendations and actions
+        AI response with agent type and metadata
     """
-    ai_service = AIChatService(db)
+    ai_service = get_ai_chat_service()
     
     try:
-        # Process message through agentic AI system
+        # Process message through simplified agentic AI system
         response = await ai_service.process_message(
-            user_id=current_user.id,
+            user_id=str(current_user.id),
             message=chat_request.message,
-            conversation_id=chat_request.conversation_id,
-            context=chat_request.context
+            conversation_id=chat_request.conversation_id
         )
         
         logger.info(f"AI chat processed for user {current_user.id}")
-        return response
+        
+        return ChatResponse(
+            message=response["response"],
+            agent_type=response["agent_type"],
+            conversation_id=response["conversation_id"],
+            metadata=response.get("metadata", {})
+        )
         
     except Exception as e:
         logger.error(f"AI chat processing failed: {e}")
@@ -64,27 +65,25 @@ async def chat_with_ai(
 @router.get("/conversations", response_model=List[ConversationHistory])
 async def get_user_conversations(
     current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_postgres_session),
     skip: int = 0,
     limit: int = 20
 ) -> Any:
     """
-    Get user's conversation history.
+    Get user's conversation history from the simplified AI system.
     
     Args:
         current_user: Authenticated user
-        db: Database session
         skip: Number of conversations to skip
         limit: Maximum number of conversations to return
         
     Returns:
         List of user's conversations
     """
-    ai_service = AIChatService(db)
+    ai_service = get_ai_chat_service()
     
     try:
         conversations = await ai_service.get_user_conversations(
-            user_id=current_user.id,
+            user_id=str(current_user.id),
             skip=skip,
             limit=limit
         )
@@ -102,8 +101,7 @@ async def get_user_conversations(
 @router.get("/conversations/{conversation_id}", response_model=ConversationHistory)
 async def get_conversation(
     conversation_id: str,
-    current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_postgres_session)
+    current_user: User = Depends(get_current_user)
 ) -> Any:
     """
     Get specific conversation with full message history.
@@ -111,17 +109,16 @@ async def get_conversation(
     Args:
         conversation_id: Conversation UUID
         current_user: Authenticated user
-        db: Database session
         
     Returns:
         Conversation with all messages
     """
-    ai_service = AIChatService(db)
+    ai_service = get_ai_chat_service()
     
     try:
         conversation = await ai_service.get_conversation(
             conversation_id=conversation_id,
-            user_id=current_user.id
+            user_id=str(current_user.id)
         )
         
         if not conversation:
