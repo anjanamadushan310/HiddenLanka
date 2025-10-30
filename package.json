@@ -2,7 +2,17 @@
   "name": "@mobile-expo-workspace/source",
   "version": "0.0.0",
   "license": "MIT",
-  "scripts": {},
+  "scripts": {
+    "start": "nx start mobile-app",
+    "dev": "nx start mobile-app",
+    "build": "nx build mobile-app",
+    "test": "nx test mobile-app",
+    "lint": "nx lint mobile-app",
+    "format": "nx format:write",
+    "format:check": "nx format:check",
+    "graph": "nx graph",
+    "reset": "nx reset mobile-app"
+  },
   "private": true,
   "devDependencies": {
     "@babel/runtime": "~7.27.6",

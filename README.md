@@ -1,109 +1,232 @@
-# MobileExpoWorkspace
+# Mobile Expo Workspace
 
 <a alt="Nx logo" href="https://nx.dev" target="_blank" rel="noreferrer"><img src="https://raw.githubusercontent.com/nrwl/nx/master/images/nx-logo.png" width="45"></a>
 
-✨ Your new, shiny [Nx workspace](https://nx.dev) is ready ✨.
+A React Native mobile application built with Nx monorepo, Expo (Expo Go compatible), and TypeScript.
 
-[Learn more about this workspace setup and its capabilities](https://nx.dev/nx-api/js?utm_source=nx_project&amp;utm_medium=readme&amp;utm_campaign=nx_projects) or run `npx nx graph` to visually explore what was created. Now, let's get you up to speed!
+## 🚀 Quick Start
 
-## Generate a library
+### Prerequisites
+- Node.js 18+ 
+- pnpm (recommended) or npm/yarn
+- Expo Go app on your mobile device
+- Git
 
-```sh
-npx nx g @nx/js:lib packages/pkg1 --publishable --importPath=@my-org/pkg1
+### Installation & Setup
+
+```bash
+# Install dependencies
+pnpm install
+
+# Start development server
+pnpm nx start mobile-app
 ```
 
-## Run tasks
+### 📱 Running on Your Device
 
-To build the library use:
+1. **Install Expo Go** on your mobile device:
+   - [iOS App Store](https://apps.apple.com/app/expo-go/id982107779)
+   - [Google Play Store](https://play.google.com/store/apps/details?id=host.exp.exponent)
 
-```sh
-npx nx build pkg1
+2. **Connect to your app:**
+   - Open `http://localhost:19000` in browser
+   - Scan QR code with Expo Go (iOS: Camera app, Android: Expo Go)
+   - Or manually enter URL: `exp://[YOUR_LOCAL_IP]:19000`
+
+3. **Find your local IP** (if needed):
+   ```bash
+   # Windows
+   ipconfig | findstr "IPv4"
+   
+   # macOS/Linux  
+   ifconfig | grep inet
+   ```
+
+## 🛠️ Development Commands
+
+### Core Commands
+```bash
+# Start development server with QR code
+pnpm nx start mobile-app
+
+# Start with specific platform
+pnpm nx start mobile-app --android
+pnpm nx start mobile-app --ios
+pnpm nx start mobile-app --web
+
+# Build for production
+pnpm nx build mobile-app
+
+# Build for web
+pnpm nx export mobile-app
 ```
 
-To run any task with Nx use:
+### Quality Assurance
+```bash
+# Run all tests
+pnpm nx test mobile-app
 
-```sh
-npx nx <target> <project-name>
+# Run tests in watch mode
+pnpm nx test mobile-app --watch
+
+# Run tests with coverage
+pnpm nx test mobile-app --coverage
+
+# Lint code
+pnpm nx lint mobile-app
+
+# Format code
+pnpm nx format mobile-app
+
+# Check formatting
+pnpm nx format:check
 ```
 
-These targets are either [inferred automatically](https://nx.dev/concepts/inferred-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) or defined in the `project.json` or `package.json` files.
+### Nx Workspace Commands
+```bash
+# Run command for all projects
+pnpm nx run-many --target=lint --all
 
-[More about running tasks in the docs &raquo;](https://nx.dev/features/run-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+# Run affected commands (only changed projects)
+pnpm nx affected:test
+pnpm nx affected:lint  
+pnpm nx affected:build
 
-## Versioning and releasing
+# Generate new app/library
+pnpm nx g @nx/expo:app new-mobile-app
+pnpm nx g @nx/expo:lib shared-components
 
-To version and release the library use
-
-```
-npx nx release
-```
-
-Pass `--dry-run` to see what would happen without actually releasing the library.
-
-[Learn more about Nx release &raquo;](https://nx.dev/features/manage-releases?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-## Keep TypeScript project references up to date
-
-Nx automatically updates TypeScript [project references](https://www.typescriptlang.org/docs/handbook/project-references.html) in `tsconfig.json` files to ensure they remain accurate based on your project dependencies (`import` or `require` statements). This sync is automatically done when running tasks such as `build` or `typecheck`, which require updated references to function correctly.
-
-To manually trigger the process to sync the project graph dependencies information to the TypeScript project references, run the following command:
-
-```sh
-npx nx sync
+# Show project graph
+pnpm nx graph
 ```
 
-You can enforce that the TypeScript project references are always in the correct state when running in CI by adding a step to your CI job configuration that runs the following command:
+## 📁 Project Structure
 
-```sh
-npx nx sync:check
+```
+mobile-expo-workspace/
+├── mobile-app/                 # Main Expo app
+│   ├── src/
+│   │   ├── app/               # Expo Router pages
+│   │   ├── components/        # Reusable components
+│   │   └── __tests__/         # Test files
+│   ├── app.json              # Expo configuration
+│   ├── metro.config.js       # Metro bundler config
+│   └── project.json          # Nx project config
+├── libs/                     # Shared libraries (future)
+├── tools/                    # Build tools and scripts
+├── .github/workflows/        # CI/CD workflows
+├── nx.json                   # Nx workspace config
+└── package.json             # Root dependencies
 ```
 
-[Learn more about nx sync](https://nx.dev/reference/nx-commands#sync)
+## 🧪 Testing
 
-## Set up CI!
+The project uses Jest with React Native Testing Library:
 
-### Step 1
+```bash
+# Run all tests
+pnpm nx test mobile-app
 
-To connect to Nx Cloud, run the following command:
+# Run specific test file
+pnpm nx test mobile-app --testPathPattern=component.test.ts
 
-```sh
-npx nx connect
+# Update snapshots
+pnpm nx test mobile-app --updateSnapshot
 ```
 
-Connecting to Nx Cloud ensures a [fast and scalable CI](https://nx.dev/ci/intro/why-nx-cloud?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) pipeline. It includes features such as:
+## 🎨 Code Style
 
-- [Remote caching](https://nx.dev/ci/features/remote-cache?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Task distribution across multiple machines](https://nx.dev/ci/features/distribute-task-execution?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Automated e2e test splitting](https://nx.dev/ci/features/split-e2e-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Task flakiness detection and rerunning](https://nx.dev/ci/features/flaky-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+- **ESLint**: Linting with React Native rules
+- **Prettier**: Code formatting with single quotes
+- **TypeScript**: Strict mode enabled
+- **GitHub Actions**: CI/CD pipeline configured
 
-### Step 2
+```bash
+# Format all files
+pnpm nx format:write
 
-Use the following command to configure a CI workflow for your workspace:
-
-```sh
-npx nx g ci-workflow
+# Check if files are formatted
+pnpm nx format:check
 ```
 
-[Learn more about Nx on CI](https://nx.dev/ci/intro/ci-with-nx#ready-get-started-with-your-provider?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+## 🚀 Deployment
 
-## Install Nx Console
+### Development Build
+```bash
+# Create development build
+pnpm nx build mobile-app
+```
 
-Nx Console is an editor extension that enriches your developer experience. It lets you run tasks, generate code, and improves code autocompletion in your IDE. It is available for VSCode and IntelliJ.
+### Production Build (EAS)
+```bash
+# Install EAS CLI
+npm install -g @expo/eas-cli
 
-[Install Nx Console &raquo;](https://nx.dev/getting-started/editor-setup?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+# Login to Expo
+eas login
 
-## Useful links
+# Configure build
+eas build:configure
 
-Learn more:
+# Create production build
+eas build --platform all
+```
 
-- [Learn more about this workspace setup](https://nx.dev/nx-api/js?utm_source=nx_project&amp;utm_medium=readme&amp;utm_campaign=nx_projects)
-- [Learn about Nx on CI](https://nx.dev/ci/intro/ci-with-nx?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Releasing Packages with Nx release](https://nx.dev/features/manage-releases?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [What are Nx plugins?](https://nx.dev/concepts/nx-plugins?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+### Web Deployment
+```bash
+# Build for web
+pnpm nx export mobile-app
 
-And join the Nx community:
-- [Discord](https://go.nx.dev/community)
-- [Follow us on X](https://twitter.com/nxdevtools) or [LinkedIn](https://www.linkedin.com/company/nrwl)
-- [Our Youtube channel](https://www.youtube.com/@nxdevtools)
-- [Our blog](https://nx.dev/blog?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+# Serve locally
+npx serve mobile-app/dist
+```
+
+## 🔧 Configuration
+
+### Expo Configuration
+Edit `mobile-app/app.json` for Expo settings:
+- App name, slug, version
+- Icons and splash screens  
+- Platform-specific settings
+- Build configurations
+
+### Nx Configuration
+Edit `nx.json` for workspace settings:
+- Task runners and caching
+- Default project settings
+- Affected command configuration
+
+## 🐛 Troubleshooting
+
+### Common Issues
+
+**Metro bundler not starting:**
+```bash
+pnpm nx reset mobile-app  # Clear cache
+pnpm nx start mobile-app --clear
+```
+
+**Expo Go connection issues:**
+- Ensure phone and computer are on same WiFi
+- Check Windows Firewall settings  
+- Try manually entering IP address
+
+**Build errors:**
+```bash
+pnpm nx reset mobile-app  # Clear Nx cache
+rm -rf node_modules && pnpm install  # Fresh install
+```
+
+## 📚 Useful Resources
+
+- [Nx Documentation](https://nx.dev/docs)
+- [Expo Documentation](https://docs.expo.dev/)
+- [React Native Documentation](https://reactnative.dev/docs/getting-started)
+- [Expo Router](https://expo.github.io/router/docs/)
+- [React Native Testing Library](https://callstack.github.io/react-native-testing-library/)
+
+---
+
+**Happy coding! 🎉**
+
+Start developing by opening `mobile-app/src/app/_layout.tsx` and make your first changes!
