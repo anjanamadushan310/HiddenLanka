@@ -1,0 +1,142 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: hiddenlanka_postgres
+    environment:
+      POSTGRES_DB: hiddenlanka
+      POSTGRES_USER: hiddenlanka_user
+      POSTGRES_PASSWORD: hiddenlanka_password
+      POSTGRES_HOST_AUTH_METHOD: trust
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./docker/postgres:/docker-entrypoint-initdb.d
+    networks:
+      - hiddenlanka_network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hiddenlanka_user -d hiddenlanka"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # MongoDB Database
+  mongodb:
+    image: mongo:7-jammy
+    container_name: hiddenlanka_mongodb
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: hiddenlanka_password
+      MONGO_INITDB_DATABASE: hiddenlanka
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+      - ./docker/mongodb:/docker-entrypoint-initdb.d
+    networks:
+      - hiddenlanka_network
+    restart: unless-stopped
+    healthcheck:
+      test: echo 'db.runCommand("ping").ok' | mongosh localhost:27017/test --quiet
+      interval: 10s
+      timeout: 10s
+      retries: 5
+
+  # Neo4j Graph Database
+  neo4j:
+    image: neo4j:5.15-community
+    container_name: hiddenlanka_neo4j
+    environment:
+      NEO4J_AUTH: neo4j/hiddenlanka_password
+      NEO4J_dbms_default__database: hiddenlanka
+      NEO4J_dbms_security_procedures_unrestricted: gds.*,apoc.*
+      NEO4J_dbms_security_procedures_allowlist: gds.*,apoc.*
+    ports:
+      - "7474:7474"  # HTTP
+      - "7687:7687"  # Bolt
+    volumes:
+      - neo4j_data:/data
+      - neo4j_logs:/logs
+      - neo4j_import:/var/lib/neo4j/import
+      - neo4j_plugins:/plugins
+    networks:
+      - hiddenlanka_network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "cypher-shell", "-u", "neo4j", "-p", "hiddenlanka_password", "RETURN 1"]
+      interval: 10s
+      timeout: 10s
+      retries: 5
+
+  # Redis Cache
+  redis:
+    image: redis:7-alpine
+    container_name: hiddenlanka_redis
+    command: redis-server --appendonly yes --requirepass hiddenlanka_password
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - hiddenlanka_network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "hiddenlanka_password", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # FastAPI Backend (optional - for full stack development)
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: hiddenlanka_backend
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://hiddenlanka_user:hiddenlanka_password@postgres:5432/hiddenlanka
+      - MONGODB_URL=mongodb://admin:hiddenlanka_password@mongodb:27017/hiddenlanka?authSource=admin
+      - NEO4J_URL=bolt://neo4j:hiddenlanka_password@neo4j:7687
+      - REDIS_URL=redis://:hiddenlanka_password@redis:6379
+      - ENVIRONMENT=development
+      - DEBUG=True
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mongodb:
+        condition: service_healthy
+      neo4j:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - hiddenlanka_network
+    restart: unless-stopped
+    profiles:
+      - backend  # Use --profile backend to include this service
+
+volumes:
+  postgres_data:
+    driver: local
+  mongodb_data:
+    driver: local
+  neo4j_data:
+    driver: local
+  neo4j_logs:
+    driver: local
+  neo4j_import:
+    driver: local
+  neo4j_plugins:
+    driver: local
+  redis_data:
+    driver: local
+
+networks:
+  hiddenlanka_network:
+    driver: bridge
+    name: hiddenlanka_network

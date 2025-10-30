@@ -38,6 +38,128 @@
 
 ---
 
+## 🤖 Agentic AI System Architecture
+
+### Orchestration Agent + Two Specialized Sub-Agents
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                    ORCHESTRATION AGENT                         │
+│                  (Master Coordinator)                          │
+├─────────────────────────────────────────────────────────────────┤
+│  🎯 Purpose: Route requests and coordinate sub-agents          │
+│  🔧 Tech: LangChain + Vertex AI + Neo4j                       │
+│  🧠 Capabilities:                                              │
+│    • Intent classification and routing                         │
+│    • Context management across agents                          │
+│    • Response synthesis and quality control                    │
+│    • Learning from multi-agent interactions                    │
+│                                                                 │
+│  📋 Decision Logic:                                            │
+│    IF (user_query contains journey/itinerary) → Journey Agent  │
+│    IF (user_query contains recommendations) → Recommendation Agent │
+│    IF (complex_query) → Coordinate both agents                 │
+│    IF (unclear_intent) → Ask clarifying questions              │
+└─────────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+        ┌─────────────────────────────────────────────┐
+        │            INTELLIGENT ROUTING              │
+        │                                             │
+        │  🔍 Intent Analysis (Neo4j + Vertex AI):   │
+        │    • Extract entities and relationships     │
+        │    • Classify request type                  │
+        │    • Determine complexity level             │
+        │    • Route to appropriate agent(s)          │
+        └─────────────────────────────────────────────┘
+                              │
+                    ┌─────────┴─────────┐
+                    ▼                   ▼
+┌─────────────────────────────┐ ┌─────────────────────────────┐
+│    JOURNEY TRACKING AGENT   │ │ TRAVEL & ACTIVITIES        │
+│   (Itinerary & Progress)    │ │ RECOMMENDATION AGENT       │
+├─────────────────────────────┤ ├─────────────────────────────┤
+│ 🎯 Purpose:                 │ │ 🎯 Purpose:                 │
+│ • Track travel progress     │ │ • Activity recommendations  │
+│ • Itinerary management      │ │ • Personalized discovery    │
+│ • Real-time journey updates │ │ • Cultural insights         │
+│ • Location-based assistance │ │ • Preference learning       │
+│ • Schedule optimization     │ │ • Authentic activities      │
+│                             │ │                             │
+│ 🔧 Tech Stack:              │ │ 🔧 Tech Stack:              │
+│ • LangChain Agents          │ │ • LangChain Agents          │
+│ • GPS/Location Services     │ │ • Vertex AI Embeddings     │
+│ • Firebase Real-time DB     │ │ • Neo4j Graph Queries      │
+│ • Google Maps API          │ │ • Vector Similarity Search │
+│ • Calendar Integration      │ │ • ML Recommendation Models │
+│                             │ │                             │
+│ 🧠 Knowledge Domains:       │ │ 🧠 Knowledge Domains:       │
+│ • Route optimization        │ │ • Sri Lankan activities     │
+│ • Transportation schedules  │ │ • Cultural experiences      │
+│ • Weather & conditions      │ │ • Local customs/traditions  │
+│ • Time management          │ │ • Seasonal recommendations  │
+│ • Emergency assistance      │ │ • Hidden gems & authenticity│
+│ • Check-in/check-out flows  │ │ • User preference patterns  │
+└─────────────────────────────┘ └─────────────────────────────┘
+```
+
+### Agent Interaction Scenarios
+
+#### Scenario 1: Journey Planning Query
+```
+User: "Plan my 5-day trip to Sri Lanka with cultural activities"
+
+Orchestration Agent:
+├─ Routes to: Journey Tracking Agent (itinerary structure)
+└─ Routes to: Recommendation Agent (cultural activities)
+
+Journey Agent Response:
+• Day-by-day itinerary framework
+• Optimal route between cities
+• Transportation recommendations
+• Time allocation per location
+
+Recommendation Agent Response:
+• Cultural activities per location
+• Authentic local experiences
+• Temple visits, cooking classes
+• Traditional craft workshops
+
+Combined Response:
+• Integrated 5-day cultural itinerary
+• Optimized travel routes
+• Recommended authentic activities
+• Real-time tracking setup
+```
+
+#### Scenario 2: Real-time Journey Support
+```
+User: "I'm in Kandy now, what should I do next?"
+
+Orchestration Agent:
+├─ Routes to: Journey Tracking Agent (current status)
+└─ Routes to: Recommendation Agent (nearby activities)
+
+Journey Agent Response:
+• Current location verification
+• Next itinerary item status
+• Travel time to next destination
+• Weather/traffic updates
+
+Recommendation Agent Response:
+• Nearby authentic activities
+• Cultural sites in Kandy
+• Local food recommendations
+• Hidden gems within walking distance
+
+Combined Response:
+• Location-aware activity suggestions
+• Integration with planned itinerary
+• Real-time updates and alternatives
+```
+
+---
+
 ## 🏗️ High-Level System Architecture
 
 ```
